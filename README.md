@@ -67,3 +67,9 @@ AI-assisted diagnosis, true network dependency discovery, 3D visualization, conf
 ## License
 
 MIT
+
+## Commercial Licensing
+
+Existing MIT-licensed material remains available under the MIT license, including commercial use. Separately designated original proprietary material requires prior written authorization and agreed licensing fees for commercial use, redistribution, resale or white-label licensing, except as permitted by law or GitHub terms.
+
+For pricing and licensing inquiries, visit [jasonpauledwards.com](https://jasonpauledwards.com/). See [LICENSE](LICENSE) for applicable terms.
