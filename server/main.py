@@ -32,9 +32,10 @@ def initialize():
 
 def require(request: Request):
     if not TOKEN:
-        if request.client and request.client.host not in ('127.0.0.1','::1','testclient') and os.environ.get('GODMODE_ALLOW_UNAUTH_LAN') != '1':
+        if (not request.client or request.client.host not in ('127.0.0.1','::1')
+                or request.url.hostname not in ('127.0.0.1','localhost','::1')):
             raise HTTPException(403, 'Set GODMODE_TOKEN for network access')
-    elif not secrets.compare_digest(request.headers.get('x-godmode-token', ''), TOKEN):
+    elif not secrets.compare_digest(request.headers.get('x-godmode-token', '').encode(), TOKEN.encode()):
         raise HTTPException(401, 'Invalid token')
 
 class Report(BaseModel):

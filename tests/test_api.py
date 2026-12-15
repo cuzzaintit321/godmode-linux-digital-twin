@@ -22,3 +22,10 @@ def test_report_and_events():
         assert client.get('/api/diagnostics/test-linux',headers=auth).json()['findings']
         assert client.post('/api/snapshots/test-linux',headers=auth).status_code==200
         assert len(client.get('/api/snapshots/test-linux',headers=auth).json())==1
+
+
+def test_network_requires_token(monkeypatch):
+    from server import main
+    monkeypatch.setattr(main, 'TOKEN', '')
+    monkeypatch.setenv('GODMODE_ALLOW_UNAUTH_LAN','1')
+    assert TestClient(main.app).get('/api/overview').status_code == 403
