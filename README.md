@@ -1,8 +1,22 @@
 # ◈ GODMODE — Linux Digital Twin & Infrastructure Intelligence
 
+[![Automated checks](https://github.com/cuzzaintit321/godmode-linux-digital-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/cuzzaintit321/godmode-linux-digital-twin/actions/workflows/tests.yml)
+
 ![GODMODE Linux Digital Twin cover](assets/godmode-cover.png)
 
 A runnable distributed **Linux observability prototype**. A Python read-only agent runs on each Fedora/Ubuntu host and sends CPU, memory, disk, process, systemd, Docker, network and disk data to a central FastAPI control plane with SQLite persistence. The dark responsive browser dashboard provides fleet health, process inspection, a host/container relationship map, historical CPU trend, event history, snapshots, and basic rule-based diagnostics.
+
+## Engineering overview
+
+A distributed telemetry architecture: read-only Linux collectors report to a central FastAPI service, which persists observations and renders a fleet-wide browser dashboard. The project separates observed system data from topology visualization and rule-based diagnostic suggestions.
+
+**Source map**
+
+- [`agent`](agent) — Host telemetry collector.
+- [`server`](server) — Control plane and storage.
+- [`frontend`](frontend) — Browser visualization.
+- [`docker-compose.yml`](docker-compose.yml) — Containerized server.
+- [`tests`](tests) — Regression coverage.
 
 ## Start central server on yeet or your workstation
 
