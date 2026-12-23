@@ -1,0 +1,34 @@
+[project]
+name = "godmode-linux-digital-twin"
+version = "1.1.0"
+description = "Read-only distributed Linux observability prototype with a FastAPI control plane, SQLite persistence, and browser dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "psutil>=6,<9",
+  "httpx>=0.27,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<10",
+  "ruff>=0.15,<1",
+  "bandit>=1.9,<2",
+  "pip-audit>=2.10,<3",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["B011"]
+
+[tool.bandit]
+targets = ["server", "agent"]
+skips = []
