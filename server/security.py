@@ -131,14 +131,22 @@ def _parse_host_header(raw_host: str) -> str | None:
     return parsed.hostname.lower() if parsed.hostname else None
 
 
-def _is_loopback_origin(raw_url: str) -> bool:
+def _url_origin(raw_url: str) -> tuple[str, str, int] | None:
     try:
         parsed = urlsplit(raw_url.strip())
+        scheme = parsed.scheme.lower()
+        hostname = (parsed.hostname or "").lower()
+        port = parsed.port
     except ValueError:
-        return False
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        return False
-    return parsed.hostname.lower() in LOOPBACK_HOSTS
+        return None
+    if (
+        scheme not in {"http", "https"}
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        return None
+    return scheme, hostname, port if port is not None else (443 if scheme == "https" else 80)
 
 
 def validate_loopback_csrf(request: Request) -> None:
@@ -152,12 +160,22 @@ def validate_loopback_csrf(request: Request) -> None:
 
     origin = request.headers.get("origin", "").strip()
     if origin:
-        if not _is_loopback_origin(origin):
+        try:
+            parsed_origin = urlsplit(origin)
+        except ValueError:
+            parsed_origin = None
+        if (
+            parsed_origin is None
+            or parsed_origin.path not in {"", "/"}
+            or parsed_origin.query
+            or parsed_origin.fragment
+            or _url_origin(origin) != _url_origin(str(request.url))
+        ):
             raise HTTPException(status_code=403, detail="Cross-origin request blocked")
         return
 
     referer = request.headers.get("referer", "").strip()
-    if referer and not _is_loopback_origin(referer):
+    if referer and _url_origin(referer) != _url_origin(str(request.url)):
         raise HTTPException(status_code=403, detail="Cross-origin referer blocked")
 
 

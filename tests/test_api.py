@@ -157,10 +157,27 @@ def test_loopback_proxy_headers_and_csrf_protection(isolated_app, monkeypatch: p
         ).status_code
         == 403
     )
+    for origin in ("http://127.0.0.1:9999", "https://127.0.0.1:8383"):
+        assert (
+            loopback_client.post(
+                "/api/report",
+                json=_sample_report(),
+                headers={"Origin": origin},
+            ).status_code
+            == 403
+        )
     assert (
         loopback_client.post(
             "/api/snapshots/node-01",
             headers={"Sec-Fetch-Site": "cross-site"},
+        ).status_code
+        == 403
+    )
+    assert (
+        loopback_client.post(
+            "/api/report",
+            json=_sample_report(),
+            headers={"Referer": "http://127.0.0.1:9999/dashboard"},
         ).status_code
         == 403
     )
